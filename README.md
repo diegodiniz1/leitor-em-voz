@@ -7,7 +7,19 @@ ponto onde você parou fica salvo sozinho.
 Roda no seu computador, Windows ou Mac. Já vem com os 5 livros do Alan Nicolas na
 estante: Vida Lendária, Mente Lendária, Pareto ao Cubo, A 8ª Revolução e Company Brain.
 
-## Instalar (uma vez só)
+## Com IA (o jeito mais fácil)
+
+Abra o Claude Code, o Codex ou outra IA que mexe no computador e cole:
+
+> Instale e abra para mim o Leitor em Voz, de https://github.com/diegodiniz1/leitor-em-voz.
+> Siga o AGENTS.md do repositório. Depois baixe as vozes Kokoro.
+
+O [AGENTS.md](AGENTS.md) é o guia para a IA: instalar no Windows ou no Mac, abrir, baixar as
+vozes, adicionar livros por você, atualizar sem perder nada e resolver os problemas comuns.
+Depois de instalado, dá para pedir à IA coisas como "adicione este PDF ao leitor" ou "baixe de
+novo o Company Brain".
+
+## Instalar à mão (uma vez só)
 
 1. **Instale o Node.js**, que é grátis: entre em [nodejs.org](https://nodejs.org/pt),
    baixe a versão **LTS** e instale, clicando em "Próximo" até o fim.
