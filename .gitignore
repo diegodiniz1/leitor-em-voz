@@ -1,0 +1,9 @@
+node_modules/
+# Livros, ponto de leitura, marcações e áudios de quem usa: ficam só na máquina dela
+dados/
+# Kokoro baixado pelo botão do leitor: pacotes e modelo (~600 MB)
+vozes-kokoro/
+*.tmp
+.exportado-do-leitor
+.DS_Store
+Thumbs.db

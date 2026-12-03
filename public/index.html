@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Leitor em Voz</title>
+    <link rel="stylesheet" href="/assets/base.css" />
+    <link rel="stylesheet" href="/assets/biblioteca.css" />
+    <link rel="stylesheet" href="/assets/leitor.css" />
+    <link rel="stylesheet" href="/assets/barra.css" />
+    <link rel="stylesheet" href="/assets/pdf.css" />
+    <link rel="stylesheet" href="/assets/anotacoes.css" />
+    <link rel="stylesheet" href="/assets/busca.css" />
+  </head>
+  <body data-tema="escuro">
+    <!-- Biblioteca -->
+    <section id="tela-biblioteca" class="tela">
+      <header class="bib-topo">
+        <div class="marca"><span class="marca-icone" data-icone="fone"></span>Leitor em Voz</div>
+        <span class="espaco"></span>
+        <button id="bib-marcas" class="botao" type="button" title="Marcadores e destaques de todos os livros"><span data-icone="marcacoes"></span>Marcações</button>
+        <button id="bib-tema"class="icone" type="button" title="Trocar o tema" data-icone="tema"></button>
+        <button id="bib-adicionar" class="botao principal" type="button"><span data-icone="mais"></span>Adicionar</button>
+      </header>
+      <div class="bib-conteudo">
+        <section id="bib-continuar" class="bib-secao" hidden>
+          <h2>Continuar ouvindo</h2>
+          <div id="bib-fileira" class="fileira"></div>
+        </section>
+        <section class="bib-secao">
+          <h2>Biblioteca</h2>
+          <p id="bib-baixando" class="suave bib-baixando" hidden></p>
+          <div id="bib-filtros" class="filtros" hidden></div>
+          <div id="bib-grade" class="grade"></div>
+          <p id="bib-nada" class="suave" hidden>Nenhum livro com esses filtros.</p>
+          <div id="bib-vazio" class="vazio" hidden>
+            <span class="marca-icone" data-icone="livro"></span>
+            <h3>Nada para ouvir ainda</h3>
+            <p>Adicione um PDF, um TXT, uma página da web pelo link ou cole um texto. Arrastar o arquivo para esta janela também funciona.</p>
+            <button id="bib-vazio-adicionar" class="botao principal" type="button">Adicionar</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Leitor -->
+    <section id="tela-leitor" class="tela" hidden>
+      <aside class="lateral">
+        <div class="lateral-topo">
+          <button id="lt-voltar" class="icone" type="button" title="Biblioteca" data-icone="voltar"></button>
+          <span class="espaco"></span>
+          <button id="lt-fechar" class="icone" type="button" title="Esconder o sumário" data-icone="lateral"></button>
+        </div>
+        <div class="lateral-cabeca">
+          <div id="lt-capa"></div>
+          <div>
+            <h1 id="lt-titulo"></h1>
+            <p id="lt-sub"></p>
+          </div>
+        </div>
+        <div class="lateral-acoes">
+          <button id="lt-tocar" class="botao principal" type="button"><span data-icone="tocar"></span><span>Ouvir</span></button>
+          <span id="lt-progresso" class="suave"></span>
+        </div>
+        <div class="lateral-resumo">
+          <div class="abas" role="tablist">
+            <button id="lt-aba-faixas" class="aba ativa" type="button" role="tab">Sumário</button>
+            <button id="lt-aba-marcas" class="aba" type="button" role="tab">Marcações <span id="lt-marcas-n"></span></button>
+          </div>
+          <span id="lt-resumo" class="suave" style="font-size:12.5px"></span>
+          <a id="lt-exportar" class="exportar" href="#" download hidden title="Baixar as marcações deste livro em Markdown"><span data-icone="baixar"></span>Markdown</a>
+        </div>
+        <ol id="faixas" class="faixas"></ol>
+        <ol id="marcas" class="marcas" hidden></ol>
+      </aside>
+
+      <main class="palco">
+        <div class="palco-topo">
+          <button id="pt-lateral" class="icone" type="button" title="Mostrar o sumário" data-icone="lateral" hidden></button>
+          <div id="pt-cap" class="cap-atual"></div>
+          <button id="pt-buscar" class="icone" type="button" title="Buscar no livro (Ctrl+F)" data-icone="lupa"></button>
+          <button id="pt-marcar"class="icone" type="button" title="Marcar a frase que está tocando (B)" data-icone="bandeira"></button>
+          <button id="pt-pagina"class="icone" type="button" title="Ver a página original do PDF" data-icone="arquivo" hidden></button>
+          <button id="pt-modo" class="icone" type="button" title="Texto ou capa (T)" data-icone="capa"></button>
+          <button id="pt-tipo" class="icone" type="button" title="Aparência do texto" data-icone="aa"></button>
+        </div>
+        <div id="palco-texto" class="rolagem"><article id="texto" class="texto"></article></div>
+        <div id="palco-pdf" class="rolagem pdf-rolagem" hidden><div id="pdf-paginas" class="pdf-paginas"></div></div>
+        <div id="palco-capa" class="palco-capa" hidden>
+          <div class="agora">
+            <div id="ag-capa"></div>
+            <div id="ag-cap" class="agora-cap"></div>
+            <div id="ag-livro" class="agora-livro"></div>
+            <div id="ag-frase" class="agora-frase"></div>
+          </div>
+        </div>
+        <button id="voltar-leitura" class="botao voltar-leitura" type="button" title="Voltar à frase em destaque (C)" hidden><span data-icone="alvo"></span>Voltar à frase em destaque</button>
+      </main>
+    </section>
+
+    <!-- Player -->
+    <footer id="barra" class="barra" hidden>
+      <div id="br-esq" class="barra-esq" title="Abrir o livro">
+        <div id="br-capa"></div>
+        <div class="textos">
+          <div id="br-cap" class="barra-cap"></div>
+          <div id="br-livro" class="barra-livro"></div>
+          <div id="br-livro-resta" class="barra-resta" title="Tempo do livro inteiro, na voz e na velocidade de agora"></div>
+        </div>
+      </div>
+      <div class="barra-centro">
+        <div class="controles">
+          <button id="br-dormir" class="icone" type="button" title="Desligar sozinho" data-icone="lua"></button>
+          <span id="br-dormir-resto" class="dormir-resto"></span>
+          <button id="br-cap-ant" class="icone" type="button" title="Faixa anterior (Page Up)" data-icone="anterior"></button>
+          <button id="br-voltar" class="icone pular" type="button" title="Voltar 15 s (←)"><span data-icone="voltar15"></span><b>15</b></button>
+          <button id="br-tocar" class="tocar" type="button" title="Tocar ou pausar (espaço)" data-icone="tocar"></button>
+          <button id="br-avancar" class="icone pular" type="button" title="Avançar 15 s (→)"><span data-icone="avancar15"></span><b>15</b></button>
+          <button id="br-cap-prox" class="icone" type="button" title="Próxima faixa (Page Down)" data-icone="proximo"></button>
+          <button id="br-velocidade" class="velocidade" type="button" title="Velocidade ([ e ])">1×</button>
+        </div>
+        <div class="linha-tempo">
+          <span id="br-atual">0:00</span>
+          <div id="br-trilho" class="trilho"><div class="cheio"></div><div class="bolinha"></div><div class="dica"></div></div>
+          <span id="br-resto">0:00</span>
+        </div>
+      </div>
+      <div class="barra-dir">
+        <button id="br-voz" class="voz-botao" type="button" title="Voz"><span data-icone="microfone"></span><span id="br-voz-nome">Voz</span></button>
+        <button id="br-mudo" class="icone" type="button" title="Sem som (M)" data-icone="volume"></button>
+        <div class="volume"><input id="br-volume" type="range" min="0" max="1" step="0.02" value="1" aria-label="Volume" /></div>
+      </div>
+    </footer>
+
+    <div id="avisos" class="avisos"></div>
+    <div id="soltar" class="soltar" hidden>Solte para adicionar à biblioteca</div>
+    <input id="arquivo" type="file" accept=".pdf,.txt,.md,.markdown,.html,.htm" multiple hidden />
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

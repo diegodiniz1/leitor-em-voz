@@ -1,0 +1,119 @@
+/* ---------- Barra do player, embaixo, como num app de música ---------- */
+
+.barra {
+  position: fixed; left: 0; right: 0; bottom: 0; height: var(--barra-altura); z-index: 50;
+  display: grid; grid-template-columns: minmax(180px, 1fr) minmax(360px, 640px) minmax(180px, 1fr);
+  align-items: center; gap: 16px; padding: 0 18px;
+  background: var(--fundo-2); border-top: 1px solid var(--borda);
+}
+
+.barra-esq { display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; }
+.barra-esq .capa { width: 56px; flex: none; --capa-fonte: 7px; padding: 9%; border-radius: 6px; }
+.barra-esq .capa .capa-tipo { display: none; }
+.barra-esq .textos { min-width: 0; }
+.barra-cap { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra-livro { font-size: 12px; color: var(--texto-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra-resta { margin-top: 2px; font-size: 11.5px; color: var(--texto-fraco); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+
+.barra-centro { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.controles { display: flex; align-items: center; gap: 6px; }
+.controles .icone { width: 36px; height: 36px; }
+.controles .pular { position: relative; }
+.controles .pular b { position: absolute; font-size: 8.5px; font-weight: 700; top: 50%; left: 50%; transform: translate(-50%, -38%); }
+
+.tocar {
+  width: 44px; height: 44px; border-radius: 50%; border: 0; margin: 0 6px;
+  background: var(--texto); color: var(--fundo); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform var(--rapido) var(--suave);
+}
+.tocar:hover { transform: scale(1.06); }
+.tocar:active { transform: scale(0.96); }
+.tocar svg { width: 20px; height: 20px; fill: currentColor; }
+.tocar.esperando svg { animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.velocidade {
+  min-width: 52px; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--borda);
+  background: transparent; color: var(--texto-suave); cursor: pointer; font-weight: 700; font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.velocidade:hover { color: var(--texto); border-color: var(--texto-fraco); }
+.velocidade.mudada { color: var(--acento); border-color: var(--acento); }
+
+.linha-tempo { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--texto-fraco); font-variant-numeric: tabular-nums; }
+.linha-tempo span { min-width: 44px; }
+.linha-tempo span:first-child { text-align: right; }
+.trilho { position: relative; flex: 1; height: 14px; cursor: pointer; display: flex; align-items: center; }
+.trilho::before { content: ""; position: absolute; left: 0; right: 0; height: 4px; border-radius: 4px; background: var(--superficie-2); }
+.trilho .cheio { position: absolute; left: 0; right: 0; height: 4px; border-radius: 4px; background: var(--texto); transform-origin: left center; transform: scaleX(0); }
+.trilho .bolinha { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--texto); margin-left: -6px; opacity: 0; transition: opacity var(--rapido); }
+.trilho:hover .cheio { background: var(--acento); }
+.trilho:hover .bolinha { opacity: 1; }
+.trilho .dica {
+  position: absolute; bottom: 18px; transform: translateX(-50%); background: var(--superficie-2); color: var(--texto);
+  padding: 3px 8px; border-radius: 6px; font-size: 11.5px; white-space: nowrap; pointer-events: none; opacity: 0;
+}
+.trilho:hover .dica { opacity: 1; }
+
+.barra-dir { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
+.voz-botao {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 170px; height: 32px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid var(--borda); background: transparent; color: var(--texto-suave);
+  cursor: pointer; font-size: 12.5px; font-weight: 600;
+}
+.voz-botao:hover { color: var(--texto); }
+.voz-botao svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+.voz-botao span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.volume { display: flex; align-items: center; }
+.volume input { width: 90px; accent-color: var(--texto); }
+.dormir-resto { font-size: 11px; font-weight: 700; color: var(--acento); margin-left: -4px; font-variant-numeric: tabular-nums; }
+
+/* balão de velocidade */
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.chips button {
+  padding: 8px 0; border-radius: var(--raio); border: 1px solid var(--borda); background: var(--fundo-2);
+  cursor: pointer; font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.chips button.ativo { background: var(--acento); color: var(--sobre-acento); border-color: transparent; }
+
+/* balão de vozes */
+.lista-vozes { min-width: 320px; }
+.lista-vozes .busca { margin-bottom: 10px; }
+.grupo-vozes { margin-bottom: 10px; }
+.grupo-vozes .rotulo { display: block; padding: 6px 8px; }
+.voz {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border-radius: var(--raio);
+  border: 0; background: transparent; cursor: pointer; text-align: left;
+}
+.voz:hover { background: var(--superficie-2); }
+.voz.ativa { color: var(--acento); font-weight: 600; }
+.voz .nome { flex: 1; }
+.voz .meta { font-size: 12px; color: var(--texto-fraco); }
+.voz .amostra { width: 30px; height: 30px; }
+/* onde o Kokoro gera: placa de vídeo ou processador */
+.geracao { padding: 2px 2px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--borda); }
+.geracao-agora { margin-top: 8px; font-size: 12.5px; line-height: 1.4; }
+
+/* cartão "Baixar vozes Kokoro", enquanto não foram baixadas */
+.kokoro-cartao {
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-start; margin-bottom: 12px; padding: 12px;
+  border: 1px solid var(--acento); border-radius: var(--raio); background: var(--fundo-2);
+}
+.kokoro-cartao p { font-size: 13px; line-height: 1.45; }
+.kokoro-cartao .botao { padding: 8px 14px; font-size: 13px; }
+.kokoro-andamento { width: 100%; height: 6px; border-radius: 6px; background: var(--superficie-2); overflow: hidden; }
+.kokoro-andamento span { display: block; height: 100%; background: var(--acento); transform-origin: left; transform: scaleX(0); transition: transform 400ms var(--suave); }
+.lista-vozes details summary { cursor: pointer; padding: 6px 8px; color: var(--texto-suave); font-size: 13px; }
+
+/* balão do timer */
+.opcoes-dormir { display: grid; gap: 4px; }
+.opcoes-dormir button { text-align: left; padding: 9px 10px; border-radius: var(--raio); border: 0; background: transparent; cursor: pointer; }
+.opcoes-dormir button:hover { background: var(--superficie-2); }
+.opcoes-dormir button.ativo { color: var(--acento); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .barra { grid-template-columns: minmax(0, 1fr) auto; }
+  .barra-dir { display: none; }
+  .barra-centro { order: 2; }
+}

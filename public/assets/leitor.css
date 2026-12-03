@@ -1,0 +1,144 @@
+/* ---------- Leitor: capítulos à esquerda, texto (ou capa) no centro ---------- */
+
+#tela-leitor { display: grid; grid-template-columns: var(--lateral) minmax(0, 1fr); }
+body.sem-lateral #tela-leitor { grid-template-columns: 0 minmax(0, 1fr); }
+body.sem-lateral .lateral { visibility: hidden; }
+
+.lateral {
+  background: var(--fundo-2); border-right: 1px solid var(--borda); overflow: hidden;
+  display: flex; flex-direction: column; min-height: 0;
+}
+.lateral-topo { padding: 16px 18px 0; display: flex; align-items: center; gap: 6px; }
+.lateral-topo .espaco { flex: 1; }
+.lateral-cabeca { padding: 8px 22px 16px; display: flex; gap: 16px; align-items: flex-end; }
+.lateral-cabeca .capa { width: 112px; flex: none; --capa-fonte: 13px; padding: 11%; }
+.lateral-cabeca .capa .capa-tipo { font-size: 8px; }
+.lateral-cabeca h1 { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.lateral-cabeca p { margin-top: 6px; font-size: 13px; color: var(--texto-suave); }
+.lateral-acoes { padding: 0 22px 14px; display: flex; gap: 10px; align-items: center; }
+.lateral-acoes .botao.principal { padding: 11px 22px; }
+.lateral-resumo { padding: 12px 22px 8px; border-top: 1px solid var(--borda); display: flex; justify-content: space-between; align-items: baseline; }
+
+/* lista de capítulos, como faixas de um álbum */
+.faixas { list-style: none; margin: 0; padding: 4px 10px 24px; overflow: auto; flex: 1; min-height: 0; }
+.faixa {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  padding: 9px 10px; border-radius: var(--raio); cursor: pointer; transition: background var(--rapido);
+}
+.faixa:hover { background: var(--superficie); }
+.faixa .num { font-variant-numeric: tabular-nums; color: var(--texto-fraco); font-size: 13px; text-align: right; }
+.faixa .nome { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.faixa .dur { font-size: 12px; color: var(--texto-fraco); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.faixa.ouvida .nome { color: var(--texto-suave); }
+.faixa.ouvida .num::after { content: " ✓"; color: var(--acento); }
+.faixa.atual { background: var(--superficie); }
+.faixa.atual .nome { color: var(--acento); font-weight: 600; }
+/* capítulo (ou parte) como cabeçalho das seções dele */
+.faixa-grupo {
+  margin: 14px 0 2px; padding: 6px 10px 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--texto-suave); border-top: 1px solid var(--borda);
+}
+.faixa-grupo:first-child { margin-top: 0; border-top: 0; }
+.faixa .mini-barra { grid-column: 2 / 4; height: 3px; background: var(--superficie-2); border-radius: 3px; overflow: hidden; margin-top: 2px; }
+.faixa .mini-barra span { display: block; height: 100%; background: var(--acento); }
+
+/* equalizador do capítulo tocando: anima só transform */
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; }
+.eq i { width: 3px; height: 12px; background: var(--acento); transform-origin: bottom; transform: scaleY(0.3); }
+body.tocando .eq i { animation: eq 0.9s infinite ease-in-out; }
+.eq i:nth-child(2) { animation-delay: -0.3s !important; }
+.eq i:nth-child(3) { animation-delay: -0.6s !important; }
+@keyframes eq { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+
+/* palco */
+.palco { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.palco-topo {
+  display: flex; align-items: center; gap: 8px; padding: 12px 22px; border-bottom: 1px solid var(--borda);
+  background: var(--fundo); z-index: 3;
+}
+.palco-topo .cap-atual { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.palco-topo .cap-atual small { font-weight: 400; color: var(--texto-fraco); margin-right: 8px; }
+
+.rolagem { flex: 1; overflow: auto; min-height: 0; scroll-behavior: auto; }
+
+/* texto do capítulo */
+.texto {
+  max-width: var(--largura-texto); margin: 0 auto; padding: 48px 28px 40vh;
+  font-family: var(--fonte-texto); font-size: var(--tamanho-texto); line-height: var(--entrelinha);
+  color: var(--texto); hyphens: auto; text-wrap: pretty;
+}
+.texto .bloco { margin: 0 0 1em; }
+.texto h2.bloco, .texto h1.bloco { font-family: var(--fonte-ui); font-weight: 700; font-size: 1.45em; line-height: 1.2; margin: 0 0 1.1em; letter-spacing: -0.015em; }
+.texto h3.bloco { font-family: var(--fonte-ui); font-weight: 700; font-size: 1.15em; line-height: 1.3; margin: 1.6em 0 0.7em; }
+.texto h4.bloco, .texto h5.bloco, .texto h6.bloco { font-family: var(--fonte-ui); font-weight: 600; font-size: 1em; margin: 1.3em 0 0.5em; }
+.texto .bloco.li { padding-left: 1.3em; position: relative; }
+.texto .bloco.li::before { content: "•"; position: absolute; left: 0.2em; color: var(--texto-fraco); }
+.texto .bloco.citacao { border-left: 3px solid var(--superficie-2); padding-left: 1em; font-style: italic; color: var(--texto-suave); }
+.texto .bloco.celula { font-size: 0.92em; color: var(--texto-suave); }
+.texto pre.bloco.codigo {
+  font: 0.72em/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; white-space: pre-wrap;
+  background: var(--fundo-2); border: 1px solid var(--borda); border-radius: var(--raio); padding: 0.9em 1em;
+  color: var(--texto-suave); position: relative;
+}
+.texto pre.bloco.codigo::before {
+  content: "código · a voz pula"; display: block; margin-bottom: 0.5em;
+  font: 600 11px var(--fonte-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-fraco);
+}
+
+/* figura do livro: o desenho na cor do texto do tema; a legenda logo abaixo é lida pela voz */
+.texto .bloco.figura { margin: 1.6em 0 0.6em; display: flex; justify-content: center; color: var(--texto); }
+.texto .bloco.figura svg { width: 100%; height: auto; max-height: 55vh; }
+/* marca-texto do desenho (azul claro no site) vira o destaque de leitura do tema */
+.texto .bloco.figura .sk-destaque { fill: var(--marca-frase); opacity: 1; }
+.texto .bloco.figura img { max-width: 100%; max-height: 55vh; border-radius: var(--raio); }
+.texto .bloco.legenda { font-family: var(--fonte-ui); font-size: 0.8em; line-height: 1.5; color: var(--texto-suave); text-align: center; margin: 0 auto 1.8em; max-width: 34em; }
+
+.fr { cursor: pointer; border-radius: 4px; transition: background 180ms var(--suave), color 180ms; padding: 0.05em 0; }
+.fr:hover { background: color-mix(in srgb, var(--marca-frase) 45%, transparent); }
+/* Fundo quente suave para ler por cima, e um sublinhado fino na cor de
+   destaque para o olho achar a frase de longe, mesmo no tema claro. */
+.fr.lendo {
+  background: var(--marca-frase);
+  box-shadow: 0 0 0 0.12em var(--marca-frase), inset 0 -0.11em 0 var(--marca-borda);
+}
+
+.fim-capitulo { margin-top: 3em; padding-top: 1.5em; border-top: 1px solid var(--borda); display: flex; justify-content: space-between; gap: 12px; font-family: var(--fonte-ui); font-size: 15px; }
+
+.voltar-leitura {
+  position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 4;
+  box-shadow: var(--sombra);
+}
+
+/* modo capa: o "tocando agora" grande */
+.palco-capa { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 32px; }
+.agora { width: min(440px, 100%, 52vh); text-align: center; margin: auto; }
+.agora .capa { --capa-fonte: 34px; margin-bottom: 26px; }
+.agora .agora-cap { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+.agora .agora-livro { margin-top: 6px; color: var(--texto-suave); }
+.agora .agora-frase { margin-top: 22px; font-family: var(--fonte-serifa); font-size: 19px; line-height: 1.55; color: var(--texto-suave); min-height: 4.6em; }
+
+/* tipografia */
+.grupo { margin-bottom: 16px; }
+.grupo .rotulo { display: block; margin-bottom: 8px; }
+.segmentado { display: flex; gap: 6px; flex-wrap: wrap; }
+.segmentado button {
+  flex: 1; padding: 8px 10px; border-radius: var(--raio); border: 1px solid var(--borda);
+  background: var(--fundo-2); cursor: pointer; font-size: 13px; white-space: nowrap;
+}
+.segmentado button.ativo { border-color: var(--acento); color: var(--acento); font-weight: 600; }
+.amostra-tema { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--borda); }
+.deslizar { display: flex; align-items: center; gap: 10px; }
+.deslizar input { flex: 1; accent-color: var(--acento); }
+.deslizar output { min-width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--texto-suave); }
+
+@media (max-width: 980px) {
+  :root { --lateral: 280px; }
+  .lateral-cabeca .capa { width: 84px; }
+}
+@media (max-width: 760px) {
+  #tela-leitor { grid-template-columns: 0 minmax(0, 1fr); }
+  .lateral { visibility: hidden; }
+  body.lateral-aberta #tela-leitor { grid-template-columns: 100% 0; }
+  body.lateral-aberta .lateral { visibility: visible; }
+}

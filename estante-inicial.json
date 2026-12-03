@@ -1,0 +1,10 @@
+{
+  "descricao": "Livros que o leitor baixa sozinho na primeira vez que abre (biblioteca ainda vazia). O texto não vai no pacote: vem do site de cada livro, sempre a versão de agora.",
+  "livros": [
+    { "titulo": "Vida Lendária", "autor": "Alan Nicolas", "link": "https://livro.lendario.ai/vida-lendaria" },
+    { "titulo": "Mente Lendária", "autor": "Alan Nicolas", "link": "https://livro.lendario.ai/mente" },
+    { "titulo": "Pareto ao Cubo", "autor": "Alan Nicolas", "link": "https://livro.lendario.ai/pareto" },
+    { "titulo": "A 8ª Revolução", "autor": "Alan Nicolas", "link": "https://livro.lendario.ai/8-revolucao" },
+    { "titulo": "Company Brain", "autor": "Alan Nicolas", "link": "https://company.lendario.ai/" }
+  ]
+}

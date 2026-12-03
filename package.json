@@ -1,0 +1,17 @@
+{
+  "name": "leitor-em-voz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Leitor em Voz: PDF, página da web e texto viram audiobook com capítulos, player e destaque da frase lida.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "msedge-tts": "^2.1.1",
+    "pdfjs-dist": "^6.5.438",
+    "wordnet-db": "^3.1.14"
+  }
+}

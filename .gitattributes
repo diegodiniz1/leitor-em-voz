@@ -1,0 +1,4 @@
+# O atalho do Windows precisa de fim de linha do Windows; o do Mac, do Mac.
+*.cmd text eol=crlf
+*.command text eol=lf
+*.sh text eol=lf

@@ -1,0 +1,105 @@
+/* ---------- Marcações: marcadores (bandeira) e destaques com nota ---------- */
+
+/* As quatro cores do destaque, um pouco mais fortes nos temas claros. */
+:root { --cor-amarelo: #f2c230; --cor-verde: #4cbf7f; --cor-azul: #4f9fe0; --cor-rosa: #e7679a; --forca-destaque: 30%; }
+[data-tema="sepia"], [data-tema="claro"] { --forca-destaque: 42%; }
+[data-cor="amarelo"] { --cor: var(--cor-amarelo); }
+[data-cor="verde"] { --cor: var(--cor-verde); }
+[data-cor="azul"] { --cor: var(--cor-azul); }
+[data-cor="rosa"] { --cor: var(--cor-rosa); }
+
+/* destaque no texto: fundo na cor; a frase lida por cima continua visível pelo sublinhado */
+.fr.destacada { background: color-mix(in srgb, var(--cor) var(--forca-destaque), transparent); }
+.fr.destacada.lendo { background: color-mix(in srgb, var(--cor) var(--forca-destaque), var(--marca-frase)); }
+.fr.marcada::before {
+  content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.25em; vertical-align: -0.05em;
+  background: var(--acento);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.anot-botao {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em;
+  margin-left: 0.2em; vertical-align: -0.15em; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: color-mix(in srgb, var(--cor) 55%, transparent); color: var(--texto); opacity: 0.55;
+  transition: opacity var(--rapido);
+}
+.anot-botao.com-nota, .anot-botao:hover { opacity: 1; }
+.anot-botao svg { width: 0.75em; height: 0.75em; fill: currentColor; }
+
+/* barrinha sobre a seleção */
+.barra-selecao {
+  position: fixed; z-index: 75; display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+  background: var(--superficie-2); border: 1px solid var(--borda); border-radius: 999px; box-shadow: var(--sombra);
+  font-family: var(--fonte-ui);
+}
+.barra-selecao-nota {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; margin-left: 2px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--texto); cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.barra-selecao-nota:hover { background: var(--superficie); }
+.barra-selecao-nota svg { width: 15px; height: 15px; fill: currentColor; }
+
+.anot-cor {
+  width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer;
+  background: var(--cor); transition: transform var(--rapido);
+}
+.anot-cor:hover { transform: scale(1.12); }
+.anot-cor.ativa { border-color: var(--texto); }
+
+/* balão de uma marcação */
+.anot-editor { width: min(360px, 80vw); display: flex; flex-direction: column; gap: 10px; }
+.anot-trecho {
+  margin: 0; padding: 4px 0 4px 10px; border-left: 3px solid var(--acento); font-family: var(--fonte-serifa);
+  font-size: 14px; line-height: 1.5; color: var(--texto-suave);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.anot-cores { display: flex; gap: 8px; }
+.anot-nota { min-height: 90px; font-size: 14px; }
+.anot-editor .pe { display: flex; justify-content: space-between; gap: 8px; }
+.anot-editor .pe .botao { padding: 8px 14px; font-size: 13px; }
+.anot-editor .pe svg { width: 15px; height: 15px; fill: currentColor; }
+
+/* abas da lateral */
+/* abas em cima; o resumo das faixas ("13 faixas · 2 h 29 min · faltam ...") numa linha só embaixo */
+.lateral-resumo { align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+#lt-resumo { flex-basis: 100%; padding-left: 8px; }
+.abas { display: flex; gap: 4px; }
+.aba {
+  border: 0; background: transparent; cursor: pointer; padding: 4px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-fraco);
+}
+.aba:hover { color: var(--texto); }
+.aba.ativa { background: var(--superficie); color: var(--texto); }
+.aba span:not(:empty) { margin-left: 2px; color: var(--acento); }
+.exportar { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; text-decoration: none; }
+.exportar svg { width: 15px; height: 15px; fill: currentColor; }
+
+/* lista de marcações (lateral e folha de todas) */
+.marcas { list-style: none; margin: 0; padding: 4px 10px 24px; overflow: auto; flex: 1; min-height: 0; }
+.marca {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: start;
+  padding: 10px; border-radius: var(--raio); cursor: pointer; transition: background var(--rapido);
+}
+.marca:hover, .marca:focus-visible { background: var(--superficie); outline: none; }
+.marca-cor { width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: var(--cor); }
+.marca-icone-bandeira svg { width: 16px; height: 16px; margin-top: 2px; fill: var(--acento); }
+.marca-corpo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.marca-onde { font-size: 11.5px; color: var(--texto-fraco); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.marca-texto {
+  font-family: var(--fonte-serifa); font-size: 14px; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.marca-nota { font-size: 13px; color: var(--texto-suave); font-style: italic; white-space: pre-wrap; }
+.marca-editar { width: 30px; height: 30px; opacity: 0; }
+.marca-editar svg { width: 16px; height: 16px; }
+.marca:hover .marca-editar, .marca:focus-within .marca-editar { opacity: 1; }
+.marcas-vazio { padding: 14px 10px; font-size: 13.5px; line-height: 1.5; cursor: default; }
+
+/* folha com as marcações de todos os livros */
+.todas-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.todas-topo .botao svg { width: 16px; height: 16px; fill: currentColor; }
+.todas-topo .botao { text-decoration: none; }
+.todas-livro h3 { font-size: 15px; margin: 18px 0 4px; padding-top: 14px; border-top: 1px solid var(--borda); }
+.todas-livro:first-of-type h3 { border-top: 0; padding-top: 0; }
+.todas-livro .marcas { padding: 0; overflow: visible; }
+.folha:has(.todas-marcas) { width: min(720px, 100%); }

@@ -1,0 +1,207 @@
+/* ============================================================
+   Leitor em Voz — base: temas, tipografia, controles comuns.
+   Feito para ler e ouvir por horas: fundo sem branco puro, texto
+   com serifa de leitura, medida de linha curta, um só destaque quente.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --fonte-ui: "Inter", "Segoe UI", system-ui, sans-serif;
+  --fonte-serifa: "Literata", Georgia, "Times New Roman", serif;
+  --fonte-sem-serifa: "Inter", "Segoe UI", system-ui, sans-serif;
+  --fonte-texto: var(--fonte-serifa);
+
+  --raio: 8px;
+  --raio-grande: 14px;
+  --barra-altura: 92px;
+  --lateral: 340px;
+  --rapido: 140ms;
+  --suave: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ajustáveis pela tela de tipografia */
+  --tamanho-texto: 20px;
+  --largura-texto: 68ch;
+  --entrelinha: 1.7;
+}
+
+/* Escuro: o padrão de quem ouve com a tela ao lado. */
+[data-tema="escuro"] {
+  --fundo: #121212;
+  --fundo-2: #181818;
+  --superficie: #1f1f1f;
+  --superficie-2: #2a2a2a;
+  --borda: rgba(255, 255, 255, 0.08);
+  /* Texto a ~12,7:1: forte o bastante, sem "brilhar" no fundo escuro. */
+  --texto: #d8d4cc;
+  --texto-suave: #a7a39b;
+  --texto-fraco: #8c8880;
+  --acento: #f0a83a;
+  --acento-forte: #ffbe55;
+  --sobre-acento: #1a1300;
+  --marca-frase: rgba(240, 168, 58, 0.26);
+  --marca-borda: rgba(240, 168, 58, 0.85);
+  --lida: rgba(232, 230, 225, 0.55);
+  --sombra: 0 10px 40px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+/* Sépia: papel de livro, o mais descansado para ler. */
+[data-tema="sepia"] {
+  --fundo: #f3ead8;
+  --fundo-2: #ece1cb;
+  --superficie: #e6dac0;
+  --superficie-2: #dccdae;
+  --borda: rgba(70, 50, 20, 0.12);
+  --texto: #3b2f20;
+  --texto-suave: #6e5d45;
+  --texto-fraco: #74634a;
+  --acento: #9a4313;
+  --acento-forte: #7f3510;
+  --sobre-acento: #fff6ea;
+  --marca-frase: rgba(222, 150, 40, 0.42);
+  --marca-borda: rgba(154, 67, 19, 0.8);
+  --lida: rgba(59, 47, 32, 0.6);
+  --sombra: 0 10px 34px rgba(60, 40, 10, 0.18);
+  color-scheme: light;
+}
+
+[data-tema="claro"] {
+  --fundo: #fbfaf7;
+  --fundo-2: #f3f1ec;
+  --superficie: #eceae4;
+  --superficie-2: #e1ded6;
+  --borda: rgba(20, 20, 20, 0.09);
+  --texto: #1f1e1c;
+  --texto-suave: #5d5b56;
+  --texto-fraco: #6f6c66;
+  --acento: #b03a0a;
+  --acento-forte: #8f2f08;
+  --sobre-acento: #ffffff;
+  --marca-frase: rgba(255, 196, 50, 0.5);
+  --marca-borda: rgba(176, 58, 10, 0.75);
+  --lida: rgba(31, 30, 28, 0.6);
+  --sombra: 0 10px 34px rgba(0, 0, 0, 0.12);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-ui);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+h1, h2, h3, h4, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--acento); }
+[hidden] { display: none !important; }
+::selection { background: var(--acento); color: var(--sobre-acento); }
+
+* { scrollbar-width: thin; scrollbar-color: var(--superficie-2) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--superficie-2); border-radius: 10px; border: 2px solid var(--fundo); }
+
+/* ---------- botões ---------- */
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; border-radius: 999px; border: 1px solid var(--borda);
+  background: var(--superficie); color: var(--texto); cursor: pointer;
+  font-weight: 600; font-size: 14px;
+  transition: background var(--rapido) var(--suave), transform var(--rapido) var(--suave);
+}
+.botao:hover { background: var(--superficie-2); }
+.botao:active { transform: scale(0.97); }
+.botao.principal { background: var(--acento); color: var(--sobre-acento); border-color: transparent; }
+.botao.principal:hover { background: var(--acento-forte); }
+.botao:disabled { opacity: 0.45; cursor: default; }
+
+.icone {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 50%; border: 0;
+  background: transparent; color: var(--texto-suave); cursor: pointer;
+  transition: color var(--rapido), background var(--rapido), transform var(--rapido);
+}
+.icone:hover { color: var(--texto); background: var(--superficie); }
+.icone:active { transform: scale(0.94); }
+.icone svg { width: 20px; height: 20px; fill: currentColor; }
+.icone.ativo { color: var(--acento); }
+.icone:disabled { opacity: 0.35; cursor: default; }
+
+.campo {
+  width: 100%; padding: 11px 14px; border-radius: var(--raio);
+  border: 1px solid var(--borda); background: var(--fundo-2); color: var(--texto);
+  outline: none; transition: border-color var(--rapido);
+}
+.campo:focus { border-color: var(--acento); }
+textarea.campo { resize: vertical; min-height: 160px; line-height: 1.5; }
+
+.rotulo { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-fraco); }
+.suave { color: var(--texto-suave); }
+
+/* ---------- aviso flutuante ---------- */
+.avisos {
+  position: fixed; left: 50%; bottom: calc(var(--barra-altura) + 18px); transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 8px; z-index: 80; pointer-events: none;
+}
+.aviso {
+  background: var(--superficie-2); color: var(--texto); padding: 10px 16px; border-radius: var(--raio);
+  box-shadow: var(--sombra); font-size: 14px; max-width: 560px;
+  animation: aparecer 180ms var(--suave);
+}
+.aviso.erro { border-left: 3px solid #e5484d; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- janela por cima (popover e folha) ---------- */
+.folha-fundo {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 60;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.folha {
+  background: var(--fundo-2); border: 1px solid var(--borda); border-radius: var(--raio-grande);
+  box-shadow: var(--sombra); width: min(560px, 100%); max-height: 86vh; overflow: auto; padding: 24px;
+}
+.folha h2 { font-size: 20px; margin-bottom: 16px; }
+
+.balao {
+  position: fixed; z-index: 70; background: var(--superficie); border: 1px solid var(--borda);
+  border-radius: var(--raio-grande); box-shadow: var(--sombra); padding: 14px; min-width: 240px;
+  max-height: 70vh; overflow: auto;
+}
+
+/* ---------- capa gerada ---------- */
+.capa {
+  position: relative; aspect-ratio: 1; border-radius: var(--raio); overflow: hidden;
+  background: linear-gradient(145deg, hsl(var(--matiz) 45% 34%), hsl(calc(var(--matiz) + 40) 50% 16%));
+  color: #fff; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 12%; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+.capa::before {
+  content: ""; position: absolute; top: -20%; right: -20%; width: 70%; height: 70%; border-radius: 50%;
+  background: hsl(calc(var(--matiz) + 20) 70% 60% / 0.28);
+}
+.capa .capa-titulo {
+  position: relative; font-family: var(--fonte-serifa); font-weight: 600; line-height: 1.08;
+  font-size: var(--capa-fonte, 22px); text-wrap: balance; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical;
+}
+.capa .capa-tipo {
+  position: absolute; top: 9%; left: 12%; font-size: 10px; font-weight: 700; letter-spacing: 0.16em;
+  text-transform: uppercase; opacity: 0.75;
+}
+/* Capa que veio do site: a imagem inteira no quadrado (capa de livro em pé ou
+   imagem de divulgação deitada), com ela mesma desfocada preenchendo o fundo. */
+.capa .capa-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0;
+  transition: opacity 200ms var(--suave);
+}
+.capa.com-imagem .capa-img { opacity: 1; }
+.capa.com-imagem::before {
+  top: 0; right: 0; width: 100%; height: 100%; border-radius: 0;
+  background: var(--capa-url) center / cover no-repeat; filter: blur(14px) brightness(0.55); transform: scale(1.2);
+}
+.capa.com-imagem .capa-titulo, .capa.com-imagem .capa-tipo { visibility: hidden; }
