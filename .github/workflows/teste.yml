@@ -50,20 +50,23 @@ jobs:
           chmod +x "Abrir leitor.command"
           xattr -d com.apple.quarantine "Abrir leitor.command" || echo "sem atributo de quarentena: tudo bem"
 
-      - name: Abrir no Mac pelo "Abrir leitor.command" (seção 2)
+      # Abrir e testar no mesmo passo: o Windows do GitHub encerra o que um
+      # passo deixou rodando quando ele termina.
+      - name: Abrir pelo "Abrir leitor.command" e testar rotas, vozes e Kokoro (Mac, seções 2 a 4)
         if: runner.os == 'macOS'
         working-directory: Leitor em Voz
-        run: nohup "./Abrir leitor.command" > leitor.log 2>&1 &
+        run: |
+          nohup "./Abrir leitor.command" > leitor.log 2>&1 &
+          node testes/fluxo-agents.mjs
 
-      - name: Abrir no Windows pelo npm start (seção 2)
+      - name: Abrir pelo npm start e testar rotas, vozes e Kokoro (Windows, seções 2 a 4)
         if: runner.os == 'Windows'
         working-directory: Leitor em Voz
         shell: pwsh
-        run: Start-Process -FilePath npm.cmd -ArgumentList 'start' -WorkingDirectory (Get-Location) -RedirectStandardOutput leitor.log -RedirectStandardError leitor-erro.log -WindowStyle Hidden
-
-      - name: Rotas, vozes e Kokoro (seções 2, 3 e 4)
-        working-directory: Leitor em Voz
-        run: node testes/fluxo-agents.mjs
+        run: |
+          Start-Process -FilePath npm.cmd -ArgumentList 'start' -WorkingDirectory (Get-Location) -RedirectStandardOutput leitor.log -RedirectStandardError leitor-erro.log -WindowStyle Hidden
+          node testes/fluxo-agents.mjs
+          exit $LASTEXITCODE
 
       - name: Saída do leitor
         if: always()
