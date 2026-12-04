@@ -4,7 +4,7 @@
 
 import { $, aviso } from '../../util.js';
 import { rotulo } from '../../documento/rotulo.js';
-import { eventos, marcadorEm, criarAnotacao, apagarAnotacao } from '../../anotacoes.js';
+import { eventos, marcadorEm, criarAnotacao, apagarAnotacao, restaurarAnotacao } from '../../anotacoes.js';
 
 export function ligarBandeira(motor) {
   const s = motor.estado;
@@ -21,8 +21,9 @@ export function ligarBandeira(motor) {
     const docId = s.doc.info.id;
     const ja = marcadorEm(docId, s.cap, s.frase);
     if (ja) {
+      const copia = { ...ja };
       apagarAnotacao(docId, ja.id);
-      aviso('Marcador tirado.');
+      aviso('Marcador tirado.', { acao: { texto: 'Desfazer', fn: () => restaurarAnotacao(docId, copia) } });
       return;
     }
     criarAnotacao(docId, {

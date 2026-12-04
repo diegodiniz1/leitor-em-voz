@@ -1,7 +1,7 @@
 // Tela do livro aberto: lateral (capa, ouvir, capítulos) e palco (texto, PDF
 // ou o "tocando agora" grande). O capítulo mostrado é sempre o do player.
 
-import { $, criar, capa, aviso } from '../util.js';
+import { $, criar, capa, aviso, contagem } from '../util.js';
 import { trocarIcone } from '../icones.js';
 import { api } from '../api.js';
 import { pref, mudarPref } from '../prefs.js';
@@ -33,7 +33,7 @@ export function ligarLeitor(motor) {
     const info = s.doc.info;
     $('lt-capa').replaceChildren(capa(s.doc.info));
     $('lt-titulo').textContent = s.doc.titulo;
-    $('lt-sub').textContent = [s.doc.tipo === 'pdf' ? `PDF · ${s.doc.paginas || '?'} páginas` : 'Livro', origemTexto(info)].filter(Boolean).join(' · ');
+    $('lt-sub').textContent = [s.doc.tipo === 'pdf' ? (s.doc.paginas ? `PDF · ${contagem(s.doc.paginas, 'página', 'páginas')}` : 'PDF') : 'Livro', origemTexto(info)].filter(Boolean).join(' · ');
   }
 
   function desenharTopo() {
@@ -49,7 +49,10 @@ export function ligarLeitor(motor) {
   function desenharBotaoOuvir() {
     const b = $('lt-tocar');
     const ja = (s.doc?.info.progresso?.pct || 0) > 0;
-    b.replaceChildren(criar('span', { 'data-icone': s.tocando ? 'pausar' : 'tocar' }), criar('span', { texto: s.tocando ? 'Pausar' : ja ? 'Continuar' : 'Ouvir' }));
+    const texto = s.tocando ? 'Pausar' : ja ? 'Continuar' : 'Ouvir';
+    b.replaceChildren(criar('span', { 'data-icone': s.tocando ? 'pausar' : 'tocar' }), criar('span', { texto }));
+    // O nome para o leitor de tela não depende do ícone que a troca redesenha.
+    b.setAttribute('aria-label', texto);
     trocarIcone(b.firstChild, s.tocando ? 'pausar' : 'tocar');
   }
 
@@ -71,11 +74,23 @@ export function ligarLeitor(motor) {
     $('voltar-leitura').hidden = true;
   }
 
+  // Tela larga: o sumário fica ao lado, e abrir ou fechar vira preferência.
+  // Tela estreita (celular): o sumário cobre o texto quando aberto pelo botão
+  // do topo e fecha ao escolher uma faixa; o botão do topo fica sempre lá.
+  const estreita = matchMedia('(max-width: 760px)');
   function aplicarLateral() {
+    if (estreita.matches) {
+      document.body.classList.remove('sem-lateral');
+      $('pt-lateral').hidden = false;
+      return;
+    }
+    document.body.classList.remove('lateral-aberta');
     const aberta = pref('sumario') !== false;
     document.body.classList.toggle('sem-lateral', !aberta);
     $('pt-lateral').hidden = aberta;
   }
+  estreita.addEventListener('change', aplicarLateral);
+  const fecharNoCelular = () => document.body.classList.remove('lateral-aberta');
 
   // `ir`: { cap, frase } para abrir num trecho (uma marcação) em vez do ponto salvo.
   async function abrir(id, { tocar = false, ir = null } = {}) {
@@ -116,8 +131,18 @@ export function ligarLeitor(motor) {
   // ---------- botões ----------
   $('lt-voltar').addEventListener('click', () => { location.hash = ''; });
   $('lt-tocar').addEventListener('click', () => motor.alternar());
-  $('lt-fechar').addEventListener('click', () => { mudarPref('sumario', false); aplicarLateral(); });
-  $('pt-lateral').addEventListener('click', () => { mudarPref('sumario', true); aplicarLateral(); });
+  $('lt-fechar').addEventListener('click', () => {
+    if (estreita.matches) return fecharNoCelular();
+    mudarPref('sumario', false);
+    aplicarLateral();
+  });
+  $('pt-lateral').addEventListener('click', () => {
+    if (estreita.matches) return document.body.classList.add('lateral-aberta');
+    mudarPref('sumario', true);
+    aplicarLateral();
+  });
+  // No celular, escolher uma faixa ou uma marcação leva de volta ao texto.
+  motor.eventos.addEventListener('capitulo', fecharNoCelular);
   $('pt-modo').addEventListener('click', alternarModo);
   $('pt-pagina').addEventListener('click', () => {
     mudarPref('pdfPagina', pref('pdfPagina') !== true);

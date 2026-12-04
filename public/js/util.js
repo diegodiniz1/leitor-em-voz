@@ -44,10 +44,18 @@ export function velocidadeTexto(v) {
   return `${numero(v, casas)}×`;
 }
 
-export function aviso(texto, { erro = false, ms = 4200 } = {}) {
-  const el = criar('div', { class: `aviso${erro ? ' erro' : ''}`, texto });
+// "1 faixa", "8 faixas".
+export const contagem = (n, um, varios) => `${n} ${Number(n) === 1 ? um : varios}`;
+
+// `acao`: { texto: 'Desfazer', fn } põe um botão no aviso, que fica mais
+// tempo na tela; clicar faz a ação e fecha o aviso.
+export function aviso(texto, { erro = false, ms, acao = null } = {}) {
+  const el = criar('div', { class: `aviso${erro ? ' erro' : ''}${acao ? ' com-acao' : ''}` }, criar('span', { texto }));
+  if (acao) {
+    el.append(criar('button', { class: 'aviso-acao', type: 'button', texto: acao.texto, onclick: () => { el.remove(); acao.fn(); } }));
+  }
   $('avisos').append(el);
-  setTimeout(() => el.remove(), ms);
+  setTimeout(() => el.remove(), ms ?? (acao ? 9000 : 4200));
 }
 
 // Matiz estável a partir do título: o mesmo livro tem sempre a mesma cor.

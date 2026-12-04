@@ -1,10 +1,10 @@
 // Balão de uma marcação: o trecho, a cor (destaque), a nota e apagar.
 // A nota grava sozinha, esperando parar de digitar.
 
-import { criar, esperarParar } from '../../util.js';
+import { criar, esperarParar, aviso } from '../../util.js';
 import { svg } from '../../icones.js';
 import { abrirBalao, fecharBalao } from '../baloes.js';
-import { CORES, anotacoes, mudarAnotacao, apagarAnotacao } from '../../anotacoes.js';
+import { CORES, anotacoes, mudarAnotacao, apagarAnotacao, restaurarAnotacao } from '../../anotacoes.js';
 
 const NOME_COR = { amarelo: 'Amarelo', verde: 'Verde', azul: 'Azul', rosa: 'Rosa' };
 
@@ -29,8 +29,13 @@ export function abrirEditor(ancora, docId, id, { focarNota = false } = {}) {
 
   const apagar = criar('button', { class: 'botao', type: 'button', html: `${svg('lixo')}<span>${item.tipo === 'marcador' ? 'Tirar o marcador' : 'Tirar o destaque'}</span>` });
   apagar.addEventListener('click', () => {
+    // Com a nota que está no campo agora, para o Desfazer trazer tudo de volta.
+    const copia = { ...item, nota: nota.value.trim() };
     fecharBalao();
     apagarAnotacao(docId, id);
+    aviso(item.tipo === 'marcador' ? 'Marcador tirado.' : 'Destaque tirado.', {
+      acao: { texto: 'Desfazer', fn: () => restaurarAnotacao(docId, copia) },
+    });
   });
   const pronto = criar('button', { class: 'botao principal', type: 'button', texto: 'Pronto' });
   pronto.addEventListener('click', fecharBalao);

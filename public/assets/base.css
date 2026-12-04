@@ -4,7 +4,8 @@
    com serifa de leitura, medida de linha curta, um só destaque quente.
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Inter:wght@400;500;600;700&display=swap');
+/* Fontes de dentro do leitor (assets/fontes/): a mesma letra com ou sem internet. */
+@import url('./fontes.css');
 
 :root {
   --fonte-ui: "Inter", "Segoe UI", system-ui, sans-serif;
@@ -154,6 +155,13 @@ textarea.campo { resize: vertical; min-height: 160px; line-height: 1.5; }
   animation: aparecer 180ms var(--suave);
 }
 .aviso.erro { border-left: 3px solid #e5484d; }
+/* Aviso com botão (Desfazer): o resto do aviso não pega clique, o botão pega. */
+.aviso.com-acao { display: flex; align-items: center; gap: 14px; pointer-events: auto; }
+.aviso-acao {
+  border: 0; background: transparent; color: var(--acento); font-weight: 700; font-size: 14px;
+  cursor: pointer; padding: 2px 4px; border-radius: 4px;
+}
+.aviso-acao:hover { text-decoration: underline; }
 @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* ---------- janela por cima (popover e folha) ---------- */

@@ -32,7 +32,10 @@ export function ligarImportar({ aoImportar }) {
     const estado = criar('p', { class: 'suave', style: { marginTop: '10px', fontSize: '13px' }, texto: 'O leitor baixa só o texto: nenhum vídeo ou som da página toca.' });
     const ir = async () => {
       const url = campo.value.trim();
-      if (!url) return campo.focus();
+      if (!url) {
+        estado.textContent = 'Cole aqui o link da página ou do PDF.';
+        return campo.focus();
+      }
       botao.disabled = true;
       estado.textContent = 'Baixando e separando os capítulos…';
       try {
@@ -58,7 +61,10 @@ export function ligarImportar({ aoImportar }) {
     const botao = criar('button', { class: 'botao principal', type: 'button', texto: 'Adicionar' });
     const salvar = async () => {
       if (botao.disabled) return;
-      if (!texto.value.trim()) return texto.focus();
+      if (!texto.value.trim()) {
+        aviso('Cole o texto no campo grande antes de adicionar.');
+        return texto.focus();
+      }
       botao.disabled = true;
       try {
         const doc = await api.post('/api/docs/texto', { titulo: titulo.value, texto: texto.value });

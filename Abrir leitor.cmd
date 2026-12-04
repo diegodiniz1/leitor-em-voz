@@ -30,8 +30,9 @@ if not exist node_modules (
   )
 )
 
+if not defined PORT set PORT=4366
 echo.
-echo  Leitor em Voz aberto em http://127.0.0.1:4366
+echo  Leitor em Voz aberto em http://127.0.0.1:%PORT%
 echo  Deixe esta janela aberta enquanto ouve. Para fechar o leitor, feche esta janela.
 echo.
 set LEITOR_ABRIR=1

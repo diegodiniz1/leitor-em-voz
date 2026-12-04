@@ -54,6 +54,15 @@ async function pedir(url, cabecalhos, tempo) {
   return resp;
 }
 
+// O código do site numa frase de gente, com o número entre parênteses.
+function motivoDoSite(status) {
+  if (status === 404 || status === 410) return `a página não existe ou saiu do ar (${status})`;
+  if (status === 401 || status === 403) return `o site não deixou baixar; ele pode pedir login (${status})`;
+  if (status === 429) return 'o site pediu para esperar; tente de novo daqui a pouco (429)';
+  if (status >= 500) return `o site está com problema agora; tente mais tarde (${status})`;
+  return `o site respondeu com o código ${status}`;
+}
+
 function charsetDe(tipo, inicio) {
   const doCabecalho = /charset=([\w-]+)/i.exec(tipo || '');
   if (doCabecalho) return doCabecalho[1];
@@ -70,7 +79,7 @@ async function baixarLink(endereco) {
   }
   if (!/^https?:$/.test(url.protocol)) throw new Error('só links http ou https');
   const resp = await pedir(url, CABECALHOS, 30000);
-  if (!resp.ok) throw new Error(`o site respondeu ${resp.status}`);
+  if (!resp.ok) throw new Error(motivoDoSite(resp.status));
   const tamanho = Number(resp.headers.get('content-length') || 0);
   if (tamanho > LIMITE) throw new Error('arquivo grande demais (mais de 60 MB)');
   const buffer = Buffer.from(await resp.arrayBuffer());
@@ -95,7 +104,7 @@ async function baixarImagem(endereco, limite = 5 * 1024 * 1024) {
   const url = new URL(endereco);
   if (!/^https?:$/.test(url.protocol)) throw new Error('só links http ou https');
   const resp = await pedir(url, { ...CABECALHOS, Accept: 'image/*' }, 20000);
-  if (!resp.ok) throw new Error(`o site respondeu ${resp.status}`);
+  if (!resp.ok) throw new Error(motivoDoSite(resp.status));
   const tipo = (resp.headers.get('content-type') || '').split(';')[0].trim();
   if (!/^image\//.test(tipo)) throw new Error(`não é imagem (${tipo || 'sem tipo'})`);
   const buffer = Buffer.from(await resp.arrayBuffer());

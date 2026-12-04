@@ -56,6 +56,17 @@ export function mudarAnotacao(docId, id, campos) {
   });
 }
 
+// Desfazer o apagar: a mesma marcação volta, com o mesmo id, nota e cor.
+export function restaurarAnotacao(docId, item) {
+  porDoc.set(docId, [...anotacoes(docId).filter((a) => a.id !== item.id), item].sort(naOrdem));
+  avisar(docId);
+  api.post(`/api/docs/${docId}/anotacoes`, item).catch((err) => {
+    porDoc.set(docId, anotacoes(docId).filter((a) => a.id !== item.id));
+    avisar(docId);
+    aviso(`Não trouxe de volta: ${err.message}`, { erro: true });
+  });
+}
+
 export function apagarAnotacao(docId, id) {
   const antes = anotacoes(docId);
   porDoc.set(docId, antes.filter((a) => a.id !== id));

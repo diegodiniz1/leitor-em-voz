@@ -1,0 +1,33 @@
+/* ---------- Tela estreita (celular e janela pequena) ----------
+   Vem por último: ajusta o que as outras folhas desenham para tela larga. */
+
+/* Barra do player: a voz continua ao alcance (só o ícone); o volume fica com
+   os botões do aparelho. */
+@media (max-width: 900px) {
+  .barra { grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; padding: 0 12px; }
+  .barra-dir { display: flex; order: 3; }
+  .barra-dir #br-mudo, .barra-dir .volume { display: none; }
+  .voz-botao { padding: 0 9px; }
+  .voz-botao #br-voz-nome { display: none; }
+}
+
+@media (max-width: 560px) {
+  /* Topo da biblioteca: nome numa linha, "Marcações" só com o ícone. */
+  .bib-topo { padding: 12px 14px; gap: 8px; }
+  .marca { font-size: 16px; white-space: nowrap; gap: 8px; }
+  #bib-marcas { font-size: 0; gap: 0; padding: 8px 10px; }
+  #bib-marcas svg { width: 18px; height: 18px; }
+  #bib-adicionar { padding: 8px 12px; }
+  .bib-conteudo { padding: 18px 14px 48px; }
+
+  /* Filtros: a busca ocupa a linha, os segmentos rolam de lado se faltar espaço. */
+  .filtro-busca { width: 100%; }
+  .segmentos { max-width: 100%; overflow-x: auto; }
+  .segmentos .segmento { white-space: nowrap; }
+
+  /* Barra do player: só a capa à esquerda e botões um pouco menores. */
+  .barra-esq .textos { display: none; }
+  .controles { gap: 2px; }
+  .controles .icone { width: 32px; height: 32px; }
+  .tocar { margin: 0 3px; }
+}

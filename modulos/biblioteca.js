@@ -6,7 +6,7 @@
 //   dados/docs/<id>.json    livro extraído (página da web, TXT, texto colado)
 //   dados/docs/<id>.capa.*  capa que veio do site
 //   dados/versoes/          versões anteriores de livro baixado de novo
-//   dados/removidos/        o que saiu da biblioteca (dá para trazer de volta à mão)
+//   dados/removidos/        o que saiu da biblioteca (o Desfazer do aviso traz de volta)
 // Marcadores e destaques ficam em modulos/anotacoes.js.
 
 const crypto = require('node:crypto');
@@ -153,6 +153,23 @@ async function remover(id) {
   });
 }
 
+// Desfazer o remover: arquivos, lugar na lista e marcações voltam de dados/removidos/.
+async function restaurar(id) {
+  const doc = await lerJson(path.join('removidos', `${id}.meta.json`), null);
+  if (!doc) throw new Error('esse livro não está entre os removidos');
+  await mexer(async (lista) => {
+    if (lista.docs.some((d) => d.id === id)) throw new Error('esse livro já está na biblioteca');
+    const origem = caminho('removidos');
+    for (const nome of [`${id}.pdf`, `${id}.json`, doc.capa].filter(Boolean)) {
+      await fsp.rename(path.join(origem, nome), path.join(PASTA_DOCS, nome)).catch(() => {});
+    }
+    lista.docs.unshift(doc);
+    await anotacoes.aoRestaurar(id);
+    await fsp.rm(path.join(origem, `${id}.meta.json`), { force: true });
+  });
+  return doc;
+}
+
 // Baixa de novo um livro que veio de link: texto, figuras e capa atualizados.
 // A versão anterior vai para dados/versoes/ e o ponto de leitura é achado de
 // novo pelo texto da frase (o site pode ter ganhado capítulo ou mudado trecho).
@@ -268,7 +285,7 @@ async function rotas(req, res, url) {
       json(res, 200, await importarTexto(titulo, texto));
       return true;
     }
-    const m = /^\/api\/docs\/([a-f0-9]{10})(\/pdf|\/livro|\/progresso|\/capa|\/reimportar)?$/.exec(p);
+    const m = /^\/api\/docs\/([a-f0-9]{10})(\/pdf|\/livro|\/progresso|\/capa|\/reimportar|\/restaurar)?$/.exec(p);
     if (!m) return false;
     const [, id, parte] = m;
     if (!parte && req.method === 'GET') {
@@ -322,6 +339,10 @@ async function rotas(req, res, url) {
         return true;
       }
       await arquivo(req, res, PASTA_DOCS, doc.capa);
+      return true;
+    }
+    if (parte === '/restaurar' && req.method === 'POST') {
+      json(res, 200, await restaurar(id));
       return true;
     }
     if (parte === '/reimportar' && req.method === 'POST') {

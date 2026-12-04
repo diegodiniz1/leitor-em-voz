@@ -1,7 +1,7 @@
 // Biblioteca: "continuar ouvindo" no topo e a grade com os documentos, com a
 // barra de organização (filtros.js) e "Editar informações" (editar-info.js).
 
-import { $, criar, capa, aviso } from '../util.js';
+import { $, criar, capa, aviso, contagem } from '../util.js';
 import { svg } from '../icones.js';
 import { api } from '../api.js';
 import { abrirBalao, fecharBalao, confirmar } from './baloes.js';
@@ -15,8 +15,8 @@ export function ligarBiblioteca({ abrir }) {
 
   function sub(d) {
     if (d.progresso?.onde) return d.progresso.onde;
-    if (d.tipo === 'pdf') return `PDF${d.paginas ? ` · ${d.paginas} páginas` : ''}`;
-    return `${d.capitulos} faixas`;
+    if (d.tipo === 'pdf') return `PDF${d.paginas ? ` · ${contagem(d.paginas, 'página', 'páginas')}` : ''}`;
+    return contagem(d.capitulos, 'faixa', 'faixas');
   }
 
   function menu(d, botao) {
@@ -31,7 +31,15 @@ export function ligarBiblioteca({ abrir }) {
         if (!ok) return;
         try {
           await api.del(`/api/docs/${d.id}`);
-          aviso('Removido da biblioteca.');
+          aviso(`"${d.titulo}" saiu da biblioteca.`, { acao: { texto: 'Desfazer', fn: async () => {
+            try {
+              await api.post(`/api/docs/${d.id}/restaurar`, {});
+              aviso(`"${d.titulo}" voltou para a biblioteca.`);
+              carregar();
+            } catch (err) {
+              aviso(`Não trouxe de volta: ${err.message}`, { erro: true });
+            }
+          } } });
           carregar();
         } catch (err) {
           aviso(err.message, { erro: true });
@@ -52,7 +60,7 @@ export function ligarBiblioteca({ abrir }) {
     try {
       const { doc, ponto } = await api.post(`/api/docs/${d.id}/reimportar`, {});
       const onde = ponto && !ponto.achou ? ' A frase onde você parou mudou no site: o ponto ficou na mesma faixa, perto de onde estava.' : '';
-      aviso(`"${doc.titulo}" atualizado: ${doc.capitulos} faixas, ${doc.figuras} figuras.${onde}`, { ms: 7000 });
+      aviso(`"${doc.titulo}" atualizado: ${contagem(doc.capitulos, 'faixa', 'faixas')}, ${contagem(doc.figuras, 'figura', 'figuras')}.${onde}`, { ms: 7000 });
       carregar();
     } catch (err) {
       aviso(`Não consegui baixar de novo: ${err.message}`, { erro: true });

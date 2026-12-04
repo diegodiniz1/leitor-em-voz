@@ -30,7 +30,7 @@ if [ ! -d node_modules ]; then
 fi
 
 echo
-echo "  Leitor em Voz aberto em http://127.0.0.1:4366"
+echo "  Leitor em Voz aberto em http://127.0.0.1:${PORT:-4366}"
 echo "  Deixe esta janela aberta enquanto ouve. Para fechar o leitor, feche esta janela."
 echo
 LEITOR_ABRIR=1 node server.js

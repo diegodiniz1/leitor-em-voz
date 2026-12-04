@@ -94,6 +94,12 @@ async function aoRemover(id) {
   await fsp.rename(caminho(nomeArq(id)), caminho('removidos', `${id}.anotacoes.json`)).catch(() => {});
 }
 
+// Livro trazido de volta: as marcações voltam junto.
+async function aoRestaurar(id) {
+  await fsp.mkdir(path.dirname(caminho(nomeArq(id))), { recursive: true });
+  await fsp.rename(caminho('removidos', `${id}.anotacoes.json`), caminho(nomeArq(id))).catch(() => {});
+}
+
 // ---------- Markdown ----------
 function citar(texto) {
   return String(texto).split('\n').map((l) => `> ${l}`).join('\n');
@@ -197,4 +203,4 @@ async function rotas(req, res, url) {
   return false;
 }
 
-module.exports = { rotas, aposReimportar, aoRemover };
+module.exports = { rotas, aposReimportar, aoRemover, aoRestaurar };

@@ -72,7 +72,7 @@ export function ligarSelecao(motor, { artigo, rolagem, spans }) {
       ini,
       fim,
       cor,
-      texto: s.dados.frases.slice(ini, fim).map((f) => f.texto).join(' '),
+      texto: s.dados.frases.slice(ini, fim).map((f) => f.texto.trim()).join(' '),
       onde: rotulo(s.doc, s.cap).onde,
       versao: s.doc.info.versao,
     });

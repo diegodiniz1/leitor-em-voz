@@ -73,8 +73,12 @@ function cartaoKokoro(aoInstalar) {
     if (cartao.isConnected) vigia = setTimeout(() => acompanhar(false), 1500);
   }
   botao.addEventListener('click', () => acompanhar(true));
-  // Já baixando (o balão foi fechado e aberto de novo): mostra o andamento.
-  api.get('/api/vozes/kokoro').then((e) => { if (['pacotes', 'modelo'].includes(e.fase)) acompanhar(false); }).catch(() => {});
+  // Balão aberto de novo: se ainda baixa, mostra o andamento; se terminou com
+  // o balão fechado, o cartão sai e a lista se refaz com as vozes Kokoro.
+  api.get('/api/vozes/kokoro').then((e) => {
+    if (e.instalado) mostrar(e);
+    else if (['pacotes', 'modelo'].includes(e.fase)) acompanhar(false);
+  }).catch(() => {});
   return cartao;
 }
 

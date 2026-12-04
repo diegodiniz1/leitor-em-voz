@@ -183,6 +183,29 @@ await passo('DELETE /api/docs/<id> (vai para dados/removidos)', async () => {
   return 'saiu da lista';
 });
 
+await passo('POST /api/docs/<id>/restaurar (o Desfazer da remoção)', async () => {
+  const { corpo } = await api('POST', `/api/docs/${ids.texto}/restaurar`, {});
+  exigir(corpo.id === ids.texto, 'voltou outro livro');
+  const { corpo: lista } = await api('GET', '/api/docs');
+  exigir(lista.docs.some((d) => d.id === ids.texto), 'o livro não voltou para a lista');
+  await api('DELETE', `/api/docs/${ids.texto}`);
+  return 'voltou para a lista (e saiu de novo)';
+});
+
+await passo('link de página que não existe dá mensagem clara', async () => {
+  const { corpo } = await api('POST', '/api/docs/link', { url: 'https://pt.wikipedia.org/wiki/Pagina_que_nao_existe_leitor_xyz' }, { esperar: 400 });
+  exigir(/não existe/.test(corpo.erro), `mensagem: ${corpo.erro}`);
+  return corpo.erro;
+});
+
+await passo('fontes servidas pelo leitor (sem internet)', async () => {
+  const css = (await api('GET', '/assets/base.css')).corpo;
+  exigir(!/https?:\/\//.test(css), 'base.css ainda busca algo na internet');
+  const r = await fetch(`${BASE}/assets/fontes/literata-latin-opsz-normal.woff2`);
+  exigir(r.ok && Number(r.headers.get('content-length')) > 10000, `fonte respondeu ${r.status}`);
+  return `Literata ${(Number(r.headers.get('content-length')) / 1024).toFixed(0)} KB`;
+});
+
 await passo('pedido de outro site é recusado', async () => {
   const r = await fetch(`${BASE}/api/docs/texto`, {
     method: 'POST', headers: { 'Content-Type': 'text/plain', Origin: 'https://site-de-fora.example' },
