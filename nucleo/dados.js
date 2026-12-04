@@ -7,7 +7,8 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 
 const RAIZ = path.join(__dirname, '..');
-const DADOS = path.join(RAIZ, 'dados');
+// LEITOR_DADOS aponta para outra pasta de dados (demonstração, teste).
+const DADOS = process.env.LEITOR_DADOS || path.join(RAIZ, 'dados');
 
 const caminho = (...partes) => path.join(DADOS, ...partes);
 

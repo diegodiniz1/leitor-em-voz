@@ -103,6 +103,11 @@ body.tocando .eq i { animation: eq 0.9s infinite ease-in-out; }
   box-shadow: 0 0 0 0.12em var(--marca-frase), inset 0 -0.11em 0 var(--marca-borda);
 }
 
+/* a voz passa por uma figura: ela e o texto lido junto ficam acesos, o resto esmaece */
+.texto > * { transition: opacity 600ms var(--suave), transform 600ms var(--suave); }
+.texto.mostrando-figura > :not(.em-cena, .em-cena-texto) { opacity: 0.2; }
+.texto.mostrando-figura > .em-cena { transform: scale(1.05); }
+
 .fim-capitulo { margin-top: 3em; padding-top: 1.5em; border-top: 1px solid var(--borda); display: flex; justify-content: space-between; gap: 12px; font-family: var(--fonte-ui); font-size: 15px; }
 
 .voltar-leitura {

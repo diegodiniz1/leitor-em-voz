@@ -1,7 +1,8 @@
-// Selecionar um trecho do texto abre uma barrinha em cima dele: as quatro
+// Selecionar um trecho do texto abre uma barrinha embaixo dele: as quatro
 // cores do destaque e "Nota" (destaca em amarelo e abre a nota). O destaque
 // pega as frases inteiras que a seleção toca. Com uma palavra só selecionada
-// (duplo clique), aparece também "Significado".
+// (duplo clique), aparece também "Significado". O lugar em cima da seleção é do
+// menu do navegador (pesquisar, copiar) e do celular: a barrinha não o disputa.
 
 import { criar } from '../../util.js';
 import { svg } from '../../icones.js';
@@ -56,10 +57,19 @@ export function ligarSelecao(motor, { artigo, rolagem, spans }) {
     const b = barra.getBoundingClientRect();
     const r = achado.rect;
     const esquerda = Math.min(innerWidth - b.width - 12, Math.max(12, r.left + r.width / 2 - b.width / 2));
-    let topo = r.top - b.height - 10;
-    if (topo < 70) topo = r.bottom + 10;
     barra.style.left = `${esquerda}px`;
-    barra.style.top = `${topo}px`;
+    barra.style.top = `${alturaDaBarra(r, b.height)}px`;
+  }
+
+  // Embaixo da seleção; no dedo, abaixo também das alças. Sem espaço ali, sobe
+  // e deixa livre a faixa do menu do navegador. Seleção que toma a tela toda:
+  // fica no pé do texto.
+  function alturaDaBarra(r, altura) {
+    const folga = matchMedia('(pointer: coarse)').matches ? 34 : 14;
+    const pe = rolagem.getBoundingClientRect().bottom - altura - 8;
+    if (r.bottom + folga <= pe) return r.bottom + folga;
+    const emCima = r.top - altura - 64;
+    return emCima >= 70 ? emCima : pe;
   }
 
   function destacar(cor, comNota = false) {

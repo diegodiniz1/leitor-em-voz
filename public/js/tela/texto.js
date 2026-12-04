@@ -7,6 +7,7 @@ import { ligarAcompanhar } from './acompanhar.js';
 import { eventos as anotacoes } from '../anotacoes.js';
 import { criarPintor } from './anotacoes/pintar.js';
 import { ligarSelecao } from './anotacoes/selecao.js';
+import { ligarFiguraNaLeitura } from './figura-na-leitura.js';
 
 const TAG_TITULO = { 1: 'h1', 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' };
 
@@ -83,7 +84,8 @@ export function ligarTexto(motor) {
     if (!sp) return;
     sp.classList.add('lendo');
     marcada = sp;
-    if (!acompanhar.solto && !rolagem.hidden) {
+    // Figura em foco: a tela fica nela enquanto a voz segue.
+    if (!figuraEmFoco.cuidar() && !acompanhar.solto && !rolagem.hidden) {
       if (!visivel(sp) || sp.getBoundingClientRect().top > rolagem.getBoundingClientRect().top + rolagem.clientHeight * 0.6) {
         sp.scrollIntoView({ block: 'center', behavior: visivel(sp) ? 'smooth' : 'auto' });
       }
@@ -113,6 +115,12 @@ export function ligarTexto(motor) {
   }
   anotacoes.addEventListener('mudou', (e) => { if (e.detail === s.doc?.info.id) pintar(); });
   ligarSelecao(motor, { artigo, rolagem, spans: () => spans });
+  const figuraEmFoco = ligarFiguraNaLeitura(motor, {
+    artigo,
+    rolagem,
+    solto: () => acompanhar.solto,
+    voltarAoDestaque: () => marcada?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+  });
 
   motor.eventos.addEventListener('capitulo', desenhar);
   motor.eventos.addEventListener('frase', () => { desenhar(); destacar(); });

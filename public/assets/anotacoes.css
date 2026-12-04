@@ -26,7 +26,7 @@
 .anot-botao.com-nota, .anot-botao:hover { opacity: 1; }
 .anot-botao svg { width: 0.75em; height: 0.75em; fill: currentColor; }
 
-/* barrinha sobre a seleção */
+/* barrinha da seleção */
 .barra-selecao {
   position: fixed; z-index: 75; display: flex; align-items: center; gap: 6px; padding: 6px 8px;
   background: var(--superficie-2); border: 1px solid var(--borda); border-radius: 999px; box-shadow: var(--sombra);
