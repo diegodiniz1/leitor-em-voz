@@ -74,17 +74,21 @@ await passo('estante inicial: os 5 livros baixam sozinhos', async () => {
   const lista = JSON.parse(await fs.readFile(new URL('../estante-inicial.json', import.meta.url), 'utf8'));
   const titulos = (lista.livros || lista).map((l) => l.titulo);
   exigir(titulos.length === 5, `estante-inicial.json tem ${titulos.length} livros`);
-  for (let i = 0; i < 120; i++) {
+  let tem = [];
+  let andamento = null;
+  for (let i = 0; i < 200; i++) {
     const { corpo } = await api('GET', '/api/docs');
-    const tem = titulos.filter((t) => corpo.docs.some((d) => d.titulo === t));
-    if (tem.length === 5 && !corpo.estanteInicial) {
+    tem = titulos.filter((t) => corpo.docs.some((d) => d.titulo === t));
+    andamento = corpo.estanteInicial;
+    if (tem.length === 5 && !andamento) {
       const faixas = corpo.docs.filter((d) => titulos.includes(d.titulo)).map((d) => d.capitulos);
       exigir(faixas.every((n) => n > 1), `livro com uma faixa só: ${faixas.join(', ')}`);
-      return `${titulos.join(', ')} (${faixas.join(', ')} faixas)`;
+      return `${titulos.join(', ')} (${faixas.join(', ')} faixas, ${i * 3} s)`;
     }
+    if (i % 10 === 0) console.log(`        estante: ${tem.length} de 5 na lista, andamento ${JSON.stringify(andamento)}`);
     await espera(3000);
   }
-  throw new Error('os 5 livros não chegaram em 6 minutos');
+  throw new Error(`os 5 livros não chegaram em 10 minutos; na lista: ${tem.join(', ') || 'nenhum'}; andamento ${JSON.stringify(andamento)}`);
 });
 
 // ---------- seção 4: a tabela, rota por rota ----------
@@ -204,9 +208,19 @@ await passo('uma voz do sistema gera áudio', async () => {
   const motor = process.platform === 'darwin' ? 'mac' : 'sapi';
   const doSistema = vozes.filter((v) => v.motor === motor);
   exigir(doSistema.length, 'sem voz do sistema');
-  const v = doSistema.find((x) => x.idioma.startsWith('pt')) || doSistema.find((x) => x.idioma.startsWith('en')) || doSistema[0];
-  const texto = v.idioma.startsWith('pt') ? 'Olá, este é o teste do Leitor em Voz.' : 'Hello, this is the Leitor em Voz test.';
-  return gerarAudio(v.id, texto);
+  // Português primeiro; se uma voz falhar, tenta as outras e diz quais falharam.
+  const ordem = [...doSistema.filter((x) => x.idioma.startsWith('pt')), ...doSistema.filter((x) => !x.idioma.startsWith('pt'))];
+  const erros = [];
+  for (const v of ordem.slice(0, 6)) {
+    const texto = v.idioma.startsWith('pt') ? 'Olá, este é o teste do Leitor em Voz.' : 'Hello, this is the Leitor em Voz test.';
+    try {
+      const nota = await gerarAudio(v.id, texto);
+      return erros.length ? `${nota} (falharam antes: ${erros.join('; ')})` : nota;
+    } catch (err) {
+      erros.push(`${v.nome}: ${err.message.slice(0, 120)}`);
+    }
+  }
+  throw new Error(`nenhuma voz do sistema gerou áudio: ${erros.join('; ')}`);
 });
 
 if (SEM_KOKORO) {

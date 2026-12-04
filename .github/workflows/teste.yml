@@ -68,6 +68,14 @@ jobs:
           node testes/fluxo-agents.mjs
           exit $LASTEXITCODE
 
+      - name: Diagnóstico da estante inicial (só se falhar)
+        if: failure()
+        working-directory: Leitor em Voz
+        run: |
+          node -e "for (const l of require('./estante-inicial.json').livros) console.log(l.link)" | while read -r link; do
+            curl -sS -o /dev/null -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0" -w "%{http_code} %{time_total}s $link\n" "$link" || echo "falhou $link"
+          done
+
       - name: Saída do leitor
         if: always()
         working-directory: Leitor em Voz

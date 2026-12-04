@@ -38,19 +38,40 @@ function Falar($pedido) {
   if (-not $alvo) { throw "voz nao encontrada: $($pedido.voz)" }
   $voz.Voice = $alvo
   $temp = $pedido.arquivo + '.parcial'
-  $fluxo = New-Object -ComObject SAPI.SpFileStream
-  $formato = New-Object -ComObject SAPI.SpAudioFormat
-  $formato.Type = 34 # 24 kHz, 16 bits, mono
-  $fluxo.Format = $formato
-  $fluxo.Open($temp, 3, $false)
   try {
-    $voz.AudioOutputStream = $fluxo
-    [void]$voz.Speak($pedido.texto, 0)
-  } finally {
-    $fluxo.Close()
-    $voz.AudioOutputStream = $null
+    $fluxo = New-Object -ComObject SAPI.SpFileStream
+    $formato = New-Object -ComObject SAPI.SpAudioFormat
+    $formato.Type = 34 # 24 kHz, 16 bits, mono
+    $fluxo.Format = $formato
+    $fluxo.Open($temp, 3, $false)
+    try {
+      $voz.AudioOutputStream = $fluxo
+      [void]$voz.Speak($pedido.texto, 0)
+    } finally {
+      $fluxo.Close()
+      $voz.AudioOutputStream = $null
+    }
+  } catch {
+    # Alguns Windows (o Server, por exemplo) recusam o arquivo pelo COM
+    # (0x8004503A); o System.Speech do .NET grava a mesma voz.
+    Falar-DotNet $alvo $pedido.texto $temp
   }
   Move-Item -LiteralPath $temp -Destination $pedido.arquivo -Force
+}
+
+function Falar-DotNet($token, $texto, $arquivo) {
+  Add-Type -AssemblyName System.Speech
+  $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+  try {
+    $nome = $token.GetAttribute('Name')
+    $escolhida = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Name -eq $nome } | Select-Object -First 1
+    if ($escolhida) { $s.SelectVoice($escolhida.VoiceInfo.Name) }
+    $s.SetOutputToWaveFile($arquivo, (New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo 24000, ([System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen), ([System.Speech.AudioFormat.AudioChannel]::Mono)))
+    $s.Speak($texto)
+  } finally {
+    $s.SetOutputToNull()
+    $s.Dispose()
+  }
 }
 
 Responder @{ id = 0; ok = $true; pronto = $true }
