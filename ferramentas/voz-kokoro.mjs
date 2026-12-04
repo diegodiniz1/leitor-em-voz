@@ -120,7 +120,7 @@ function vozes() {
 if (process.argv[2] === '--baixar') {
   const { KokoroTTS } = await modulo('kokoro-js', 'dist', 'kokoro.cjs');
   let ultimo = -1;
-  await KokoroTTS.from_pretrained(MODELO, {
+  const baixado = await KokoroTTS.from_pretrained(MODELO, {
     dtype: PRECISAO,
     device: 'cpu',
     progress_callback: (e) => {
@@ -131,6 +131,9 @@ if (process.argv[2] === '--baixar') {
     },
   });
   process.stdout.write(JSON.stringify({ pct: 100, pronto: true }) + '\n');
+  // No Mac, o onnxruntime aborta o processo ("mutex lock failed") se ele sai
+  // com o modelo ainda carregado: solta o modelo antes de sair.
+  try { await baixado.model?.dispose?.(); } catch { /* sai do mesmo jeito */ }
   process.exit(0);
 }
 
@@ -140,7 +143,10 @@ const OCIOSO_MS = Number(process.env.LEITOR_OCIOSO_S || 600) * 1000;
 let relogio = null;
 const armarSaida = () => {
   clearTimeout(relogio);
-  relogio = setTimeout(() => process.exit(0), OCIOSO_MS);
+  relogio = setTimeout(async () => {
+    try { await tts?.model?.dispose?.(); } catch { /* sai do mesmo jeito */ }
+    process.exit(0);
+  }, OCIOSO_MS);
 };
 
 const responder = (dados) => process.stdout.write(JSON.stringify(dados) + '\n');

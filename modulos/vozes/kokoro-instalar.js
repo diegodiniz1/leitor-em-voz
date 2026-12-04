@@ -29,7 +29,9 @@ function npm() {
   return fs.existsSync(junto) ? junto : 'npm';
 }
 
-function rodar(comando, args, { aoLer } = {}) {
+// `pronto`: devolve true quando a saída já disse que terminou; aí o processo
+// cair ao sair (o onnxruntime no Mac às vezes aborta no fim) não é falha.
+function rodar(comando, args, { aoLer, pronto } = {}) {
   return new Promise((ok, falha) => {
     // .cmd no Windows só abre por shell; o caminho vai entre aspas.
     const porShell = process.platform === 'win32' && /\.cmd$/i.test(comando);
@@ -39,18 +41,21 @@ function rodar(comando, args, { aoLer } = {}) {
     if (aoLer) readline.createInterface({ input: filho.stdout }).on('line', aoLer);
     else filho.stdout.resume();
     filho.on('error', falha);
-    filho.on('exit', (codigo) => (codigo === 0 ? ok() : falha(new Error(motivo(erro, codigo)))));
+    filho.on('close', (codigo, sinal) => (codigo === 0 || pronto?.() ? ok() : falha(new Error(motivo(erro, codigo, sinal)))));
   });
 }
 
 // A saída de erro do Node termina com a versão dele ("Node.js v24.16.0"): o
 // motivo está na linha do "Error:". Os casos conhecidos viram frase de gente.
-function motivo(erro, codigo) {
-  const linha = erro.split('\n').map((l) => l.trim()).find((l) => /^(\w*Error|npm (ERR|error))\b/.test(l)) || '';
+function motivo(erro, codigo, sinal) {
+  const linhas = erro.split('\n').map((l) => l.trim()).filter(Boolean);
+  const linha = linhas.find((l) => /^(\w*Error|npm (ERR|error)|libc\+\+abi|terminate called)\b/.test(l))
+    || linhas.filter((l) => !/^Node\.js v\d/.test(l)).pop() || '';
   if (/Protobuf|failed to load|invalid model/i.test(linha)) return 'o modelo baixado veio incompleto. Clique em Tentar de novo: ele baixa do zero.';
   if (/ENOTFOUND|EAI_AGAIN|ECONNRESET|ETIMEDOUT|fetch failed|network/i.test(erro)) return 'a internet caiu no meio. Confira a conexão e clique em Tentar de novo.';
   if (/ENOSPC/i.test(erro)) return 'falta espaço no disco (são cerca de 600 MB).';
-  return linha ? `a instalação parou (${linha.slice(0, 160)}). Clique em Tentar de novo.` : `a instalação parou (código ${codigo}). Clique em Tentar de novo.`;
+  const como = sinal ? `sinal ${sinal}` : `código ${codigo}`;
+  return `a instalação parou (${linha ? `${linha.slice(0, 160)}; ` : ''}${como}). Clique em Tentar de novo.`;
 }
 
 // O onnxruntime-node traz o motor para Windows, Mac e Linux (~70 MB cada):
@@ -74,10 +79,16 @@ async function instalar() {
     // Sem pronto.json, a tentativa anterior não terminou: o modelo que ficou
     // no cache pode estar pela metade, e reaproveitá-lo falha sempre.
     await fsp.rm(CACHE_MODELO, { recursive: true, force: true });
+    let baixou = false;
     await rodar(process.execPath, [SCRIPT, '--baixar'], {
       aoLer: (linha) => {
-        try { estado.pct = JSON.parse(linha).pct ?? estado.pct; } catch { /* linha de aviso */ }
+        try {
+          const l = JSON.parse(linha);
+          estado.pct = l.pct ?? estado.pct;
+          if (l.pronto) baixou = true;
+        } catch { /* linha de aviso */ }
       },
+      pronto: () => baixou,
     });
     await fsp.writeFile(PRONTO, JSON.stringify({ quando: Date.now(), pacotes: PACOTES }));
     Object.assign(estado, { fase: 'pronto', pct: 100 });
