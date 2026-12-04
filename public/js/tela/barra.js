@@ -87,9 +87,18 @@ export function ligarBarra(motor, dormir) {
     $('br-voz-nome').textContent = await nomeDaVoz(s.voz);
   }
 
+  // Volume: a parte cheia da régua sai de --vol (o CSS pinta o trilho), e o
+  // ícone tem três estados: mudo, baixo e alto.
   function desenharVolume() {
-    $('br-volume').value = s.volume;
-    trocarIcone($('br-mudo'), s.volume === 0 ? 'mudo' : 'volume');
+    const regua = $('br-volume');
+    const pct = Math.round(s.volume * 100);
+    regua.value = s.volume;
+    regua.style.setProperty('--vol', `${pct}%`);
+    regua.title = `Volume ${pct}%`;
+    const icone = s.volume === 0 ? 'mudo' : s.volume < 0.5 ? 'volume-baixo' : 'volume';
+    if ($('br-mudo').dataset.icone !== icone) trocarIcone($('br-mudo'), icone);
+    $('br-mudo').title = s.volume === 0 ? 'Com som (M)' : 'Sem som (M)';
+    $('br-mudo').classList.toggle('mudo', s.volume === 0);
   }
 
   // ---------- trilho: clicar e arrastar ----------

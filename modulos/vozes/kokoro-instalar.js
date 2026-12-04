@@ -17,6 +17,8 @@ const PASTA = process.env.LEITOR_KOKORO || path.join(RAIZ, 'vozes-kokoro');
 const SCRIPT = path.join(RAIZ, 'ferramentas', 'voz-kokoro.mjs');
 const PRONTO = path.join(PASTA, 'pronto.json');
 const PACOTES = { 'kokoro-js': '1.2.1', 'espeak-ng': '1.0.2' };
+// Onde o transformers.js guarda o modelo baixado.
+const CACHE_MODELO = path.join(PASTA, 'node_modules', '@huggingface', 'transformers', '.cache', 'onnx-community', 'Kokoro-82M-v1.0-ONNX');
 
 const estado = { fase: 'parado', pct: 0, erro: '' };
 const instalado = () => fs.existsSync(PRONTO);
@@ -37,8 +39,18 @@ function rodar(comando, args, { aoLer } = {}) {
     if (aoLer) readline.createInterface({ input: filho.stdout }).on('line', aoLer);
     else filho.stdout.resume();
     filho.on('error', falha);
-    filho.on('exit', (codigo) => (codigo === 0 ? ok() : falha(new Error(erro.trim().split('\n').pop() || `saiu com código ${codigo}`))));
+    filho.on('exit', (codigo) => (codigo === 0 ? ok() : falha(new Error(motivo(erro, codigo)))));
   });
+}
+
+// A saída de erro do Node termina com a versão dele ("Node.js v24.16.0"): o
+// motivo está na linha do "Error:". Os casos conhecidos viram frase de gente.
+function motivo(erro, codigo) {
+  const linha = erro.split('\n').map((l) => l.trim()).find((l) => /^(\w*Error|npm (ERR|error))\b/.test(l)) || '';
+  if (/Protobuf|failed to load|invalid model/i.test(linha)) return 'o modelo baixado veio incompleto. Clique em Tentar de novo: ele baixa do zero.';
+  if (/ENOTFOUND|EAI_AGAIN|ECONNRESET|ETIMEDOUT|fetch failed|network/i.test(erro)) return 'a internet caiu no meio. Confira a conexão e clique em Tentar de novo.';
+  if (/ENOSPC/i.test(erro)) return 'falta espaço no disco (são cerca de 600 MB).';
+  return linha ? `a instalação parou (${linha.slice(0, 160)}). Clique em Tentar de novo.` : `a instalação parou (código ${codigo}). Clique em Tentar de novo.`;
 }
 
 // O onnxruntime-node traz o motor para Windows, Mac e Linux (~70 MB cada):
@@ -59,6 +71,9 @@ async function instalar() {
     await rodar(npm(), ['install', '--no-audit', '--no-fund', '--omit=dev']);
     await limparOutrosSistemas();
     Object.assign(estado, { fase: 'modelo', pct: 0 });
+    // Sem pronto.json, a tentativa anterior não terminou: o modelo que ficou
+    // no cache pode estar pela metade, e reaproveitá-lo falha sempre.
+    await fsp.rm(CACHE_MODELO, { recursive: true, force: true });
     await rodar(process.execPath, [SCRIPT, '--baixar'], {
       aoLer: (linha) => {
         try { estado.pct = JSON.parse(linha).pct ?? estado.pct; } catch { /* linha de aviso */ }
@@ -67,6 +82,8 @@ async function instalar() {
     await fsp.writeFile(PRONTO, JSON.stringify({ quando: Date.now(), pacotes: PACOTES }));
     Object.assign(estado, { fase: 'pronto', pct: 100 });
   } catch (err) {
+    // O que sobrou do modelo não serve para a próxima tentativa.
+    await fsp.rm(CACHE_MODELO, { recursive: true, force: true }).catch(() => {});
     Object.assign(estado, { fase: 'erro', erro: err.message });
   }
 }

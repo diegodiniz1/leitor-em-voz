@@ -1,0 +1,74 @@
+# Teste como uma pessoa nova faria, seguindo o AGENTS.md passo a passo, no
+# Windows e no Mac: clonar, instalar, abrir pelo jeito de cada sistema,
+# conferir a estante inicial, cada rota da tabela da seção 4, as vozes do
+# sistema e o Kokoro. O roteiro das conferências é testes/fluxo-agents.mjs.
+name: Teste como pessoa nova
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  teste:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Node.js LTS (seção 1, passo 2)
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Conferir o Node (seção 1, passo 2)
+        run: node -v && npm -v
+
+      - name: Clonar o leitor (seção 1, passo 3)
+        run: |
+          git clone "https://github.com/${GITHUB_REPOSITORY}.git" "Leitor em Voz"
+          cd "Leitor em Voz" && git checkout --quiet "$GITHUB_SHA" && git log -1 --oneline
+
+      - name: Instalar as dependências (seção 1, passo 4)
+        working-directory: Leitor em Voz
+        run: |
+          npm install --no-audit --no-fund
+          test -d node_modules/pdfjs-dist && echo "node_modules/pdfjs-dist existe"
+          git status --porcelain
+          test -z "$(git status --porcelain)" || { echo "o npm install mudou arquivos do repositório"; exit 1; }
+
+      - name: Mac, uma vez só (seção 1, passo 5)
+        if: runner.os == 'macOS'
+        working-directory: Leitor em Voz
+        run: |
+          chmod +x "Abrir leitor.command"
+          xattr -d com.apple.quarantine "Abrir leitor.command" || echo "sem atributo de quarentena: tudo bem"
+
+      - name: Abrir no Mac pelo "Abrir leitor.command" (seção 2)
+        if: runner.os == 'macOS'
+        working-directory: Leitor em Voz
+        run: nohup "./Abrir leitor.command" > leitor.log 2>&1 &
+
+      - name: Abrir no Windows pelo npm start (seção 2)
+        if: runner.os == 'Windows'
+        working-directory: Leitor em Voz
+        shell: pwsh
+        run: Start-Process -FilePath npm.cmd -ArgumentList 'start' -WorkingDirectory (Get-Location) -RedirectStandardOutput leitor.log -RedirectStandardError leitor-erro.log -WindowStyle Hidden
+
+      - name: Rotas, vozes e Kokoro (seções 2, 3 e 4)
+        working-directory: Leitor em Voz
+        run: node testes/fluxo-agents.mjs
+
+      - name: Saída do leitor
+        if: always()
+        working-directory: Leitor em Voz
+        run: |
+          for f in leitor.log leitor-erro.log; do
+            if [ -f "$f" ]; then echo "===== $f"; cat "$f"; fi
+          done

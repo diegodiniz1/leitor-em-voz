@@ -8,7 +8,6 @@ import { mudarPref } from '../prefs.js';
 import { trocarModo } from './painel-geracao.js';
 
 export function ligarAtalhos(motor, { alternarModo, voltarAoTrecho, marcar }) {
-  let volumeAntes = 1;
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && algoAberto()) {
       fecharTudo();
@@ -27,10 +26,8 @@ export function ligarAtalhos(motor, { alternarModo, voltarAoTrecho, marcar }) {
       PageDown: () => motor.proximoCapitulo(),
       '[': () => { motor.definirVelocidade(Math.round((s.velocidade - 0.1) * 100) / 100); mudarPref('velocidade', s.velocidade); },
       ']': () => { motor.definirVelocidade(Math.round((s.velocidade + 0.1) * 100) / 100); mudarPref('velocidade', s.velocidade); },
-      m: () => {
-        if (s.volume > 0) { volumeAntes = s.volume; motor.definirVolume(0); } else motor.definirVolume(volumeAntes || 1);
-        mudarPref('volume', s.volume);
-      },
+      // O mesmo botão "Sem som" da barra: ícone e régua acompanham.
+      m: () => document.getElementById('br-mudo').click(),
       t: () => alternarModo(),
       c: () => voltarAoTrecho(),
       b: () => marcar(),

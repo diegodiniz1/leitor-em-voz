@@ -11,6 +11,7 @@
 const http = require('node:http');
 const path = require('node:path');
 const { json, arquivo } = require('./nucleo/http');
+const { pedidoDeFora } = require('./nucleo/origem');
 const biblioteca = require('./modulos/biblioteca');
 const anotacoes = require('./modulos/anotacoes');
 const dicionario = require('./modulos/dicionario');
@@ -22,6 +23,11 @@ const PUBLICO = path.join(__dirname, 'public');
 const PDFJS = path.join(__dirname, 'node_modules', 'pdfjs-dist');
 
 const servidor = http.createServer(async (req, res) => {
+  const recusa = pedidoDeFora(req, PORTA);
+  if (recusa) {
+    json(res, 403, { erro: recusa });
+    return;
+  }
   let url;
   try {
     url = new URL(req.url, `http://127.0.0.1:${PORTA}`);

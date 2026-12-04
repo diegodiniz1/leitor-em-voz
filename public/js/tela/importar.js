@@ -54,8 +54,12 @@ export function ligarImportar({ aoImportar }) {
   function porTexto() {
     const titulo = criar('input', { class: 'campo', placeholder: 'Título' });
     const texto = criar('textarea', { class: 'campo', placeholder: 'Cole o texto aqui. Linhas começando com "Capítulo" viram capítulos.', style: { marginTop: '10px', minHeight: '240px' } });
+    // O botão trava enquanto salva: clique duplo não cria o livro duas vezes.
+    const botao = criar('button', { class: 'botao principal', type: 'button', texto: 'Adicionar' });
     const salvar = async () => {
+      if (botao.disabled) return;
       if (!texto.value.trim()) return texto.focus();
+      botao.disabled = true;
       try {
         const doc = await api.post('/api/docs/texto', { titulo: titulo.value, texto: texto.value });
         fecharFolha();
@@ -63,11 +67,13 @@ export function ligarImportar({ aoImportar }) {
         aoImportar(doc);
       } catch (err) {
         aviso(err.message, { erro: true });
+        botao.disabled = false;
       }
     };
+    botao.addEventListener('click', salvar);
     abrirFolha('Colar texto', criar('div', {}, titulo, texto, criar('div', { class: 'pe' },
       criar('button', { class: 'botao', type: 'button', texto: 'Cancelar', onclick: fecharFolha }),
-      criar('button', { class: 'botao principal', type: 'button', texto: 'Adicionar', onclick: salvar }))));
+      botao)));
   }
 
   function abrir() {

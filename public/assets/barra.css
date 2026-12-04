@@ -65,8 +65,38 @@
 .voz-botao:hover { color: var(--texto); }
 .voz-botao svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
 .voz-botao span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.volume { display: flex; align-items: center; }
-.volume input { width: 90px; accent-color: var(--texto); }
+/* Volume: o mesmo desenho da barra de tempo. Trilho fino, parte cheia na cor
+   do texto (laranja no hover), bolinha só no hover. --vol vem do barra.js. */
+.volume { display: flex; align-items: center; padding-right: 4px; }
+.volume input {
+  --vol: 100%;
+  width: 96px; height: 14px; margin: 0; padding: 0; background: transparent; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+.volume input::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 4px;
+  background: linear-gradient(to right, var(--texto) var(--vol), var(--superficie-2) var(--vol));
+}
+.volume input:hover::-webkit-slider-runnable-track,
+.volume input:focus-visible::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--acento) var(--vol), var(--superficie-2) var(--vol));
+}
+.volume input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 12px; height: 12px; margin-top: -4px; border: 0;
+  border-radius: 50%; background: var(--texto); opacity: 0; transition: opacity var(--rapido);
+}
+.volume input:hover::-webkit-slider-thumb,
+.volume input:focus-visible::-webkit-slider-thumb { opacity: 1; }
+.volume input::-moz-range-track { height: 4px; border-radius: 4px; background: var(--superficie-2); }
+.volume input::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--texto); }
+.volume input:hover::-moz-range-progress { background: var(--acento); }
+.volume input::-moz-range-thumb {
+  width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--texto);
+  opacity: 0; transition: opacity var(--rapido);
+}
+.volume input:hover::-moz-range-thumb { opacity: 1; }
+.volume input:focus-visible { outline: none; }
+#br-mudo.mudo { color: var(--texto-fraco); }
 .dormir-resto { font-size: 11px; font-weight: 700; color: var(--acento); margin-left: -4px; font-variant-numeric: tabular-nums; }
 
 /* balão de velocidade */
