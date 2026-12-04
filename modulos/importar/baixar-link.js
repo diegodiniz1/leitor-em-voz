@@ -4,6 +4,8 @@
 // atrás da Cloudflare recusa pedido sem ele. Só baixa: nada de página é
 // executado, e nenhum som toca.
 
+const { baixarComCurl } = require('./baixar-curl');
+
 const LIMITE = 60 * 1024 * 1024;
 
 const CABECALHOS = {
@@ -20,18 +22,34 @@ const IDENTIFICADO = 'LeitorEmVoz/1.0 (leitor de livros pessoal)';
 // Site que já pediu identificação recebe o leitor identificado de cara (livro
 // em várias páginas faz dezenas de pedidos ao mesmo site).
 const pedemIdentificacao = new Set();
+// Site que só aceitou pelo curl recebe o curl de cara (as várias páginas e a capa).
+const pedemCurl = new Set();
 
 async function pedir(url, cabecalhos, tempo) {
   const host = new URL(url).host;
   const identificado = { ...cabecalhos, 'User-Agent': IDENTIFICADO };
   const opcoes = (h) => ({ headers: h, redirect: 'follow', signal: AbortSignal.timeout(tempo) });
+  if (pedemCurl.has(host)) return baixarComCurl(url, cabecalhos, tempo);
   if (pedemIdentificacao.has(host)) return fetch(url, opcoes(identificado));
   let resp = await fetch(url, opcoes(cabecalhos));
   if (resp.status === 429 || resp.status === 403) {
     const espera = Math.min(5, Number(resp.headers.get('retry-after')) || 1);
     await new Promise((r) => setTimeout(r, espera * 1000));
-    resp = await fetch(url, opcoes(identificado));
-    if (resp.ok) pedemIdentificacao.add(host);
+    const comoLeitor = await fetch(url, opcoes(identificado));
+    if (comoLeitor.ok) {
+      pedemIdentificacao.add(host);
+      return comoLeitor;
+    }
+    // Recusou os dois: a Cloudflare pode estar barrando o fetch do Node pela
+    // conexão; o curl do sistema, com cabeçalho de navegador, costuma passar.
+    if (comoLeitor.status === 403 || resp.status === 403) {
+      const pelaCurl = await baixarComCurl(url, cabecalhos, tempo).catch(() => null);
+      if (pelaCurl?.ok) {
+        pedemCurl.add(host);
+        return pelaCurl;
+      }
+    }
+    return comoLeitor;
   }
   return resp;
 }
